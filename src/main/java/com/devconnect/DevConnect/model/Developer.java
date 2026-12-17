@@ -202,6 +202,6 @@ public class Developer {
     }
 
     public int getActiveProjectCount() {
-        return projectsOwned.size();
+        return projectsOwned == null ? 0 : projectsOwned.size();
     }
 }

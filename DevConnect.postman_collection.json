@@ -1,0 +1,438 @@
+{
+  "info": {
+    "name": "DevConnect Lab 01",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://localhost:8080"
+    }
+  ],
+  "item": [
+    {
+      "name": "Create developer (201)",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/v1/developers",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Asha Rao\",\n  \"email\": \"asha{{run}}@example.com\",\n  \"phoneNumber\": \"+91{{run}}\",\n  \"bio\": \"Backend developer\",\n  \"yearsOfExperience\": 2,\n  \"skills\": [\n    \"Java\",\n    \"Spring\"\n  ]\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 201',()=>pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('developerId',pm.response.json().id);"
+            ]
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "pm.collectionVariables.set('run', String(Date.now()).slice(-10));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Duplicate developer (409)",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/v1/developers",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Asha Rao\",\n  \"email\": \"asha{{run}}@example.com\",\n  \"phoneNumber\": \"+91{{run}}\",\n  \"bio\": \"Backend developer\",\n  \"yearsOfExperience\": 2,\n  \"skills\": [\n    \"Java\",\n    \"Spring\"\n  ]\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 409',()=>pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List developers (200)",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/v1/developers",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 200',()=>pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get developer (200)",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/v1/developers/{{developerId}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 200',()=>pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Replace developer (200)",
+      "request": {
+        "method": "PUT",
+        "url": "{{base}}/api/v1/developers/{{developerId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Asha Rao\",\n  \"email\": \"asha{{run}}@example.com\",\n  \"phoneNumber\": \"+91{{run}}\",\n  \"bio\": \"Updated\",\n  \"yearsOfExperience\": 2,\n  \"skills\": [\n    \"Java\",\n    \"Spring\"\n  ]\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 200',()=>pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Patch developer (200)",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base}}/api/v1/developers/{{developerId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"bio\": \"Patched\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 200',()=>pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Search developers match (200)",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/v1/developers/search?skill=java",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 200',()=>pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Search developers nomatch (200)",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/v1/developers/search?skill=cobol",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 200',()=>pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Unknown developer (404)",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/v1/developers/999999",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 404',()=>pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create project (201)",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/v1/projects",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"DevConnect\",\n  \"description\": \"Developer network\",\n  \"ownerId\": \"{{developerId}}\",\n  \"techStack\": [\n    \"Java\"\n  ]\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 201',()=>pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('projectId',pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Duplicate project (409)",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/v1/projects",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"DevConnect\",\n  \"description\": \"Developer network\",\n  \"ownerId\": \"{{developerId}}\",\n  \"techStack\": [\n    \"Java\"\n  ]\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 409',()=>pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List projects (200)",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/v1/projects",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 200',()=>pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get project (200)",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/v1/projects/{{projectId}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 200',()=>pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Replace project (200)",
+      "request": {
+        "method": "PUT",
+        "url": "{{base}}/api/v1/projects/{{projectId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"DevConnect\",\n  \"description\": \"Updated\",\n  \"ownerId\": \"{{developerId}}\",\n  \"techStack\": [\n    \"Java\"\n  ]\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 200',()=>pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Patch project (200)",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base}}/api/v1/projects/{{projectId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"description\": \"Patched\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 200',()=>pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Search projects match (200)",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/v1/projects/search?skill=java",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 200',()=>pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Search projects nomatch (200)",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/v1/projects/search?skill=cobol",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 200',()=>pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Projects by developer (200)",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/v1/projects/developers/{{developerId}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 200',()=>pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Unknown project (404)",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/v1/projects/999999",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 404',()=>pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
